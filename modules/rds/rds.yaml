@@ -1,0 +1,18 @@
+
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Environment:
+    Type: String
+  DBSubnets:
+    Type: CommaDelimitedList
+  DBSG:
+    Type: String
+
+Resources:
+  DB:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.t3.micro
+      Engine: mysql
+      AllocatedStorage: 20
+      VPCSecurityGroups: [!Ref DBSG]

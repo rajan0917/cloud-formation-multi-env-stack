@@ -1,0 +1,94 @@
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Root stack - full AWS infra (single account, multi-env)
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [dev, test, stage, prod]
+
+Resources:
+  VPC:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/vpc/vpc.yaml
+      Parameters:
+        Environment: !Ref Environment
+
+  SecurityGroups:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/security-group/sg.yaml
+      Parameters:
+        Environment: !Ref Environment
+        VpcId: !GetAtt VPC.Outputs.VpcId
+
+  S3:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/s3/s3.yaml
+      Parameters:
+        Environment: !Ref Environment
+
+  IAM:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/iam/iam.yaml
+      Parameters:
+        Environment: !Ref Environment
+
+  SNS:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/sns/sns.yaml
+      Parameters:
+        Environment: !Ref Environment
+
+  ALB:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/alb/alb.yaml
+      Parameters:
+        Environment: !Ref Environment
+        VpcId: !GetAtt VPC.Outputs.VpcId
+        PublicSubnets: !GetAtt VPC.Outputs.PublicSubnets
+        AlbSG: !GetAtt SecurityGroups.Outputs.AlbSG
+
+  WAF:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/waf/waf.yaml
+      Parameters:
+        Environment: !Ref Environment
+        AlbArn: !GetAtt ALB.Outputs.AlbArn
+
+  APIGW:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/api-gateway/apigw.yaml
+      Parameters:
+        Environment: !Ref Environment
+
+  EKS:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/eks/eks.yaml
+      Parameters:
+        Environment: !Ref Environment
+        VpcId: !GetAtt VPC.Outputs.VpcId
+        PrivateSubnets: !GetAtt VPC.Outputs.PrivateSubnets
+
+  RDS:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/rds/rds.yaml
+      Parameters:
+        Environment: !Ref Environment
+        DBSubnets: !GetAtt VPC.Outputs.PrivateSubnets
+        DBSG: !GetAtt SecurityGroups.Outputs.RdsSG
+
+Outputs:
+  EksClusterName:
+    Value: !GetAtt EKS.Outputs.ClusterName
+    Export:
+      Name: !Sub "${Environment}-EksClusterName"

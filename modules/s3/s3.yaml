@@ -1,0 +1,13 @@
+
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Environment:
+    Type: String
+
+Resources:
+  AppBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${Environment}-app-bucket"
+      VersioningConfiguration:
+        Status: Enabled

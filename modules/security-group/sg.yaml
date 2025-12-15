@@ -1,0 +1,26 @@
+
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Environment:
+    Type: String
+  VpcId:
+    Type: String
+
+Resources:
+  AlbSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ALB SG
+      VpcId: !Ref VpcId
+
+  RdsSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RDS SG
+      VpcId: !Ref VpcId
+
+Outputs:
+  AlbSG:
+    Value: !Ref AlbSG
+  RdsSG:
+    Value: !Ref RdsSG

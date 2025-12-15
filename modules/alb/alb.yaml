@@ -1,0 +1,23 @@
+
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Environment:
+    Type: String
+  VpcId:
+    Type: String
+  PublicSubnets:
+    Type: CommaDelimitedList
+  AlbSG:
+    Type: String
+
+Resources:
+  ALB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Scheme: internet-facing
+      Subnets: !Ref PublicSubnets
+      SecurityGroups: [!Ref AlbSG]
+
+Outputs:
+  AlbArn:
+    Value: !Ref ALB

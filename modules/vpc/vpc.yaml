@@ -1,0 +1,25 @@
+
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Environment:
+    Type: String
+
+Resources:
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+
+Outputs:
+  VpcId:
+    Value: !Ref VPC
+    Export:
+      Name: !Sub "${Environment}-VpcId"
+
+  PublicSubnets:
+    Value: "subnet-public1,subnet-public2"
+
+  PrivateSubnets:
+    Value: "subnet-private1,subnet-private2"
